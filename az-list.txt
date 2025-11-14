@@ -1,0 +1,250 @@
+<div class="base-loading-relative"><div class="base-loading"></div></div>
+<div class='anime-grid-basic'>
+<script>
+// Pilih elemen parent berdasarkan kelas
+const folderList = document.querySelector('.anime_folder-list.alphabet.mt-3.mb-4');
+
+// Cek apakah elemen ada
+if (folderList) {
+    // Tambahkan HTML az-list yang dimodifikasi dengan elemen gambar
+    const htmlContent = `
+        <li>
+            <div class="item item-head">
+                <span class="base-icon icon-14">
+                    <svg fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13 7L11.8845 4.76892C11.5634 4.12679 11.4029 3.80573 11.1634 3.57116C10.9516 3.36373 10.6963 3.20597 10.4161 3.10931C10.0992 3 9.74021 3 9.02229 3H5.2C4.0799 3 3.51984 3 3.09202 3.21799C2.71569 3.40973 2.40973 3.71569 2.21799 4.09202C2 4.51984 2 5.07989 2 6.2V7" opacity="0.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                        <path d="M2 7H17.2C18.8802 7 19.7202 7 20.362 7.32698C20.9265 7.6146 21.3854 8.07354 21.673 8.63803C22 9.27976 22 10.1198 22 11.8V16.2C22 17.8802 22 18.7202 21.673 19.362C21.3854 19.9265 20.9265 20.3854 20.362 20.673C19.7202 21 18.8802 21 17.2 21H6.8C5.11984 21 4.27976 21 3.63803 20.673C3.07354 20.3854 2.6146 19.9265 2.32698 19.362C2 18.7202 2 17.8802 2 16.2V7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                    </svg>
+                </span>
+                <span class="name">Letters</span>
+            </div>
+        </li>
+        <li>
+            <a class="item active" data-letter="all">All</a>
+        </li>
+        <li>
+            <a class="item" data-letter="other">#</a>
+        </li>
+        <li>
+            <a class="item" data-letter="0-9">0-9</a>
+        </li>
+        <!-- Tambahkan huruf A-Z -->
+        ${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter => `
+            <li>
+                <a class="item" data-letter="${letter}">${letter}</a>
+            </li>
+        `).join('')}
+    <li class="more"><a class="item"><span class="name"></span></a></li>`;
+
+    // Tambahkan HTML ke elemen
+    folderList.innerHTML += htmlContent;
+}
+
+const postsPerPage = 12; // Number of posts to display per page
+let currentPage = 1; // Starting page
+let selectedLetter = "all"; // Default selected letter
+let totalPages = 0; // Placeholder for total pages
+
+azList = new BloggerScript();
+
+azList.siteMap("/feeds/posts/default/-/Series", function (posts) {
+    let letters = ""; // Used to track unique letters
+    let groupedPosts = {}; // Group posts by their first letter
+    let allLetters = []; // Array of unique letters for sorting
+
+    // Group posts by their first letter
+    posts.forEach(post => {
+        let char = !isNaN(post.title.charAt(0)) ? "#" : post.title.charAt(0).toUpperCase();
+
+        if (!letters.includes(char)) {
+            letters += char;
+            groupedPosts[char] = [post];
+        } else {
+            groupedPosts[char].push(post);
+        }
+    });
+
+    // Collect and sort unique letters
+    allLetters = Object.keys(groupedPosts).sort();
+
+    function renderPagination(totalPages) {
+    const paginationContainer = document.querySelector('.section-pagination');
+    if (!paginationContainer) return;
+
+    let paginationHtml = `<ul class="pagination justify-content-center mb-0" role="navigation" aria-label="Pagination">`;
+
+    // Previous button
+    paginationHtml += `
+        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+            <a class="page-link" role="button" ${currentPage === 1 ? 'aria-disabled="true" tabindex="-1"' : ''} aria-label="Previous page" rel="prev" onclick="changePage(${currentPage - 1})">&lt;</a>
+        </li>
+    `;
+
+    // Loop through pages
+    const maxPageLinks = 1; // Number of pages before and after the current page
+    const pageRange = Array.from({ length: totalPages }, (_, i) => i + 1);
+    pageRange.forEach((page) => {
+        // Add first and last page
+        if (page === 1 || page === totalPages) {
+            paginationHtml += renderPageLink(page);
+        }
+        // Add pages around the current page
+        else if (page >= currentPage - maxPageLinks && page <= currentPage + maxPageLinks) {
+            paginationHtml += renderPageLink(page);
+        }
+        // Add ellipsis for skipped pages
+        else if (
+            (page === currentPage - maxPageLinks - 1 && page !== 1) ||
+            (page === currentPage + maxPageLinks + 1 && page !== totalPages)
+        ) {
+            paginationHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+        }
+    });
+
+    // Next button
+    paginationHtml += `
+        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+            <a class="page-link" role="button" ${currentPage === totalPages ? 'aria-disabled="true" tabindex="-1"' : ''} aria-label="Next page" rel="next" onclick="changePage(${currentPage + 1})">&gt;</a>
+        </li>
+    `;
+
+    paginationHtml += `</ul>`;
+    paginationContainer.innerHTML = paginationHtml;
+}
+
+// Helper function to render a single page link
+function renderPageLink(page) {
+    return `
+        <li class="page-item ${currentPage === page ? 'active' : ''}">
+            <a class="page-link" role="button" tabindex="0" aria-label="Page ${page}" ${currentPage === page ? 'aria-current="page"' : ''} onclick="changePage(${page})">${page}</a>
+        </li>
+    `;
+}
+
+    // Function to render posts
+    function renderPosts(letter) {
+        let filteredPosts = [];
+        allLetters.forEach(char => {
+            if (letter === "all" || letter === char || (letter === "0-9" && char === "#")) {
+                let sortedList = groupedPosts[char].sort((a, b) => a.title.localeCompare(b.title));
+                filteredPosts.push(...sortedList);
+            }
+        });
+
+        // Pagination logic
+        totalPages = Math.ceil(filteredPosts.length / postsPerPage);
+        let start = (currentPage - 1) * postsPerPage;
+        let end = start + postsPerPage;
+        let paginatedPosts = filteredPosts.slice(start, end);
+
+        // Generate HTML for posts
+        let postsHtml = "";
+        paginatedPosts.forEach(post => {
+            let tempDiv = document.createElement("div");
+            tempDiv.innerHTML = post.content;
+
+            // Extract aired date and duration
+            let scriptTag = tempDiv.querySelector("script");
+            let duration = "";
+
+            if (scriptTag) {
+                try {
+                    let scriptContent = scriptTag.textContent;
+                    duration = scriptContent.match(/duration:\s*['"]([^'"]+)['"]/)?.[1] || "";
+                } catch (error) {
+                    console.error("Error parsing script tag:", error);
+                }
+            } else {
+                duration = "";
+            }
+
+            // Extract labels for type, episodes, and dub
+            let type = post.label.find(label => kaiTipe.includes(label));
+            let episode = post.label.find(label => regexEpisode.test(label)) || "";
+            let dub = post.label.find(label => /Dub\s\d+/.test(label)) || "";
+
+            // Generate HTML for dub and episode
+            let dubHTML = dub
+                ? `<div class="item item-flex item-dub">
+                        <div class="sp-icon sp-12 sp-light sp-icon-dub"></div>
+                        <div class="name">${dub.replace(/Dub|dub/g, "")}</div>
+                   </div>`
+                : "";
+
+            let subHTML = episode
+                ? `<div class="item item-flex item-sub">
+                        <div class="sp-icon sp-12 sp-light sp-icon-sub"></div>
+                        <div class="name">${episode.replace(/Episode|Ep/g, "")}</div>
+                   </div>`
+                : "";
+
+            // Create post card HTML
+            postsHtml += `<div class="item">
+                            <div class="grid-card">
+                                <a class="anime-thumbnail" href="${post.link}" title="${post.title}">
+                                <div class="stick-mask bottom-left">
+                                    ${dubHTML} ${subHTML}
+                                    </div>
+                                    <div class="stick-play">Watch now</div>
+                                    <img alt="${post.title}" class="anime-thumbnail-img lazy" loading="lazy" src="${post.image.replace('s72-c', 's320-rw')}">
+                                </a>
+                                <div class="e-detail">
+                                    <h3 class="anime-name">
+                                        <a href="${post.link}" title="${post.title}">${post.title}</a>
+                                    </h3>
+                                    <div class="others">
+                                        <div class="item item-quality">${type}</div>
+                                        <div class="item item-eps">${duration}</div>
+                                    </div>
+                                </div>
+                            </div>
+                          </div>`;
+        });
+
+        // Insert posts into the grid
+        document.querySelector(".anime-grid-basic").innerHTML = postsHtml;
+
+        // Render pagination
+        renderPagination(totalPages);
+
+        // Remove loading indicator if present
+        const loadingElement = document.querySelector('.base-loading-relative');
+        if (loadingElement) {
+            loadingElement.remove();
+        }
+    }
+
+    // Change page function
+    window.changePage = function (page) {
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        renderPosts(selectedLetter);
+    };
+
+    selectedLetter = "all"; // Default load "All" saat halaman pertama kali dibuka
+    renderPosts(selectedLetter); // Render daftar anime "All"
+
+    document.querySelectorAll('.anime_folder-list .item[data-letter]').forEach(item => {
+        item.addEventListener('click', function () {
+            // Hapus kelas aktif dari semua item
+            document.querySelectorAll('.anime_folder-list .item[data-letter]').forEach(i => i.classList.remove('active'));
+
+            // Tambahkan kelas aktif ke item yang diklik
+            this.classList.add('active');
+
+            selectedLetter = this.getAttribute('data-letter'); // Ambil huruf yang diklik
+            currentPage = 1; // Reset ke halaman pertama
+            
+          
+            document.querySelector(".anime-grid-basic").innerHTML = ``;
+
+            // Tunggu 300ms (opsional, efek loading)
+            setTimeout(() => {
+                renderPosts(selectedLetter);
+            }, 300);
+        });
+    });
+});
+</script>
+</div>
+<div class="section-pagination"></div>

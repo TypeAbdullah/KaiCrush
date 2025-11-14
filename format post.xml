@@ -1,0 +1,52 @@
+<!-- [  Sinopsis  ] -->
+<div class="synopsis">
+<p>SINOPSIS</p>
+</div>
+<span><a name='more'></a></span>
+
+<!-- [  Thumbnail  ] -->
+
+<!-- [  Season List  ] -->
+<div id='season' class='ani-season-body'></div>
+
+<!-- [  Post Detail Stream  ] -->
+<script>
+const config = {
+    eInfo: {
+        cover: 'LINK_COVER',
+        japanese: 'JAPANESE',
+        aired: 'AIRED',
+        duration: 'DURATION',
+        episodes: 'EPISODES',
+        producers: 'PRODUCERS',
+    }
+};
+
+const seasonList = [
+  { title: 'Enen no Shouboutai', season: 'Season 1' },
+  { title: 'Enen no Shouboutai: Ni no Shou', season: 'Season 2' },
+  { title: 'Enen no Shouboutai: San no Shou', season: 'Season 3' },
+];
+  
+  const episodes = [
+    {
+        episode: '01',
+        servers: [
+            { sub: 'NAME_SERVER', value: 'LINK' },
+            { dub: 'NAME_SERVER', value: 'LINK' },
+            { dub: 'NAME_SERVER', value: 'LINK' },
+            { download: 'Server 1', value: 'LINK' },
+            { download: 'Server 2', value: 'LINK' },
+        ]
+    },
+    {
+        episode: '02',
+        servers: [
+            { sub: 'NAME_SERVER', value: 'LINK' },
+            { dub: 'NAME_SERVER', value: 'LINK' },
+            { dub: 'NAME_SERVER', value: 'LINK' },
+        ]
+    },
+    
+];
+</script>
